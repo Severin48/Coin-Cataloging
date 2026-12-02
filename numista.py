@@ -383,7 +383,21 @@ def pick_issue(issues: List[Item], ident: Item) -> Optional[Item]:
     else:
         without_mint = [i for i in pool if not i.get("mint_letter")]
         pool = without_mint or pool
+    # Numista lists rare varieties (overdates, doubled dies, proofs) next to the
+    # regular issue of a year, sometimes first. Without evidence for a variety,
+    # skip them; otherwise keep Numista's order.
+    regular = [i for i in pool if not RARE_ISSUE.search(i.get("comment") or "")]
+    pool = regular or pool
     return pool[0] if pool else None
+
+
+# A comment naming a rare variety of the year (e.g. Mercury Dime 1942 "Overdate
+# variety 42/41", priced at hundreds of euros vs ~3 EUR for the regular issue).
+RARE_ISSUE = re.compile(
+    r"proof|overdate|doubled|double die|error|mule|pattern|essai|piedfort|specimen|"
+    r"trial|year set|mint set",
+    re.I,
+)
 
 
 def resolve(
